@@ -1,0 +1,118 @@
+Object-Oriented Programing:
+This is a way to organize code code around objects that contain data and behaviors/functions 
+OOP solves the problem of "my code is becoming too interconnected and messy"
+instead of writing rt = 10 and theta = 15, you can create a nozzle object that stores ev
+class is a template for an object
+__init__() = constructor. Automatically runs when you create and object 
+for example: params = NozzleParameters(...) immediately calls __init__()
+self means "the specfied object". It refers to the actual object instance being created 
+Step 1: create a class __> this creates the template
+Step 2: __init__(self) --> this initializes the object
+Step 3: self.variable --> store this value inside this specific object 
+Step 4: def function(self): --> a function attatched to the created variable 
+Step 5: Create the object with real values 
+
+helper functions: smaller reusable functions that simplify bigger operations 
+instead of writing huge messy code blocks repeatedly, you split into tasks
+
+class NozzleParameters
+creats a container that groups nozzle parameters together 
+instead of doing:
+Rt = 10
+Ld = 80
+theta_d = 15
+wall_thickness = 2
+everywhere in the code 
+
+you can package parameters into an object 
+params.Rt
+params.Ld
+params.theta_d
+
+structure like this is useful in engineering because many parameters can evolve
+many geometry types and simulations
+
+
+Common propulsion literature uses Rt, epsilon, theta_d 
+Then, they calculate Re and Ld 
+
+Hatch width = 0.45 in (1.14 mm) 
+This is your deposited track width. You cannot reliably create features smaller than 1 - 2 x hatch width
+You should not have thin-wall shells of less than 2mm 
+layer thickness = 0.015 in (0.381 mm), this controls z-resolution 
+Laser spot size = 0.070 in (1.78 mm) therefore, the meltpool scale is now 1.5 - 2 mm 
+Throat radius should be bigger than spot size 
+Wall thickness should be 2 - 4 x bead width 
+Hatch angles are used to reduce anistropy, reduce residual stress, avoid grain dominance
+
+For small research nozzles: 
+Rt = 5 - 25 mm 
+epsilon = 4-25 
+theta_d = 10-20 degrees, for manufacturability 20 - 45 degrees
+wall thickness = 1-5 mm 
+sigma = 2-4 
+
+
+My input parameters: 
+Rt = 10,
+    theta_d= 15.0,
+    epsilon= 6,
+    wall_thickness= 3.5,
+    theta_c = 30 ,
+    sigma = 3 ,
+
+
+
+
+
+
+A STL is not true geometry, it is just a collection of triangles approximating surfaces. 
+Messy bases are coarse triangualtion, tessellation artifacts, circular faces approimated poorly
+The end caps create planar circular faces 
+when exported to STL 
+- cicles become polygon approx 
+- planar faces get triangulated 
+
+This is for visual only. The printer slices the mesh, converts to toolpaths. STL doesnt need to look pretty 
+
+CadQuery exports STL using tessllation tolerance. You can control angular and linear tolerance 
+
+Tolerance: maximum linear deviations from true geometry
+Smaller: 
+smoother STL 
+more triangles
+larger file size 
+
+Angular Tolerance:
+angular resolution of curved surfaces 
+Smaller circles, smoother revolutions, more triangles 
+
+
+
+def create_diverging_profile(params)
+creating the profile of the diverging nozzle profile 
+Point 1: (0, params.Rt) 
+z = 0, radius = throat radius 
+Point 2: (params.Ld, params.Re)
+z = nozzle length
+radius = exit radius
+
+def create_full_profile()
+converging section, throat, diverging section
+Point 1: Chamber inlet - (0, params.Rc) 
+Point 2: Throat - (params.Lc, params.Rt)  move forward Lc, decrease radius
+Point 3: Chamber Exit - (params.Lc + params.Ld, params.Re)   move forward Lc + Ld, increase radius
+
+def revolve_profile 
+take the created lines and radii and revolves them around a central axis 
+Create a 2D sketch: cq.Workplane("XZ"), this creates a 2D sketch plane 
+Z = nozzle axis 
+X = radial direction 
+.polyline(profile_pts) will draw connected lines between points 
+.lineTo(profile_pts[-1][0], 0), [-1] last point on list. This will close the shape
+
+inner_solid = revolve_profile(inner_pts)
+creates inner flow channel 
+for z, r in inner_pts:    iterates through each coordinate pair 
+outer_pts = [] creates an empty list 
+outer_pts.append((z, r + wall_thickness))   creates outer points or offset 
